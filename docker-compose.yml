@@ -1,0 +1,35 @@
+services:
+  # Backend Service
+  backend:
+    build: ./backend
+    container_name: taskflow-backend
+    ports: 
+      - "5000:5000"
+    environment:
+      PORT: 5000
+      MONGO_URI: ${MONGO_URI}
+      CLIENT_ORIGIN: http://localhost:5173
+    depends_on:
+      - mongodb
+
+  # Frontend Service
+  frontend:
+    build: ./frontend
+    container_name: taskflow-frontend
+    ports: 
+      - "5173:5173"
+    depends_on:
+      - backend
+
+  # MongoDB Service
+  mongodb:
+    image: mongo:8
+    container_name: taskflow-mongodb
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+
+# Persistent Vol
+volumes:
+  mongodb_data:
