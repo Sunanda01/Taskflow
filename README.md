@@ -30,19 +30,26 @@ taskflow/
 │   │   ├── routes/taskRoutes.js
 │   │   └── server.js
 │   ├── .env.example
+|   ├── Dockerfile
+|   ├── .dockerignore
 │   └── package.json
 └── frontend/
-    ├── src/
-    │   ├── components/TaskForm.jsx
-    │   ├── components/TaskItem.jsx
-    │   ├── services/taskApi.js
-    │   ├── App.jsx
-    │   ├── main.jsx
-    │   └── styles.css
-    ├── .env.example
-    ├── index.html
-    ├── package.json
-    └── vite.config.js
+|    ├── src/
+|    │   ├── components/TaskForm.jsx
+|    │   ├── components/TaskItem.jsx
+|    │   ├── services/taskApi.js
+|    │   ├── App.jsx
+|    │   ├── main.jsx
+|    │   └── styles.css
+|    ├── .env.example
+|    ├── Dockerfile
+|    ├── .dockerignore
+|    ├── index.html
+|    ├── package.json
+|    └── vite.config.js
+├── docker-compose.yaml
+├── .dockerignore
+└── .env.example
 ```
 
 ## 1. Start MongoDB
@@ -188,12 +195,43 @@ VITE_API_BASE_URL=http://localhost:5000/api
 
 Do not commit `.env` files. They are ignored by Git.
 
-## Notes for the later Docker/Kubernetes stages
-- The frontend calls the backend using `VITE_API_BASE_URL`.
-- The backend reads `MONGO_URI` and `PORT` from environment variables.
-- `GET /api/health` is available for later container and Kubernetes health checks.
-- For Docker Compose/Kubernetes, the MongoDB hostname will change from `127.0.0.1` to the relevant service name. We will change configuration, not application logic.
-- Vite embeds `VITE_*` variables into the frontend at build time. We will discuss this when containerizing the frontend.
+## 6. Docker
+
+Containerized TaskFlow using Docker and Docker Compose.
+
+- Created separate Dockerfiles for frontend and backend.
+- Configured frontend, backend and MongoDB services.
+- Used environment variables and Docker networking for service communication.
+- Configured persistent MongoDB storage using Docker volumes.
+- Applied backend CPU and memory resource limits.
+
+**Commands:**
+
+```bash
+# Build and start services
+docker compose up --build 
+
+# Check running containers
+docker compose ps 
+
+# View service logs
+docker compose logs [container-name] 
+
+# Stop and remove containers
+docker compose down 
+
+# – List Docker networks
+docker network ls 
+
+# – Inspect Compose network
+docker network inspect taskflow_default 
+
+# – Monitor container resource usage
+docker stats 
+
+# – Stop the backend container's main process and observe restart behaviour
+docker exec taskflow-backend sh -c "kill 1" 
+```
 
 ## Troubleshooting
 - **MongoDB connection refused:** confirm the MongoDB service is running and the URI is correct.

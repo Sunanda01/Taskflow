@@ -11,6 +11,12 @@ services:
       CLIENT_ORIGIN: http://localhost:5173
     depends_on:
       - mongodb
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 512M
+    restart: unless-stopped
 
   # Frontend Service
   frontend:
