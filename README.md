@@ -47,6 +47,8 @@ taskflow/
 |    ├── index.html
 |    ├── package.json
 |    └── vite.config.js
+├── load-testing/
+│    └── loadtest.js
 ├── docker-compose.yaml
 ├── .dockerignore
 └── .env.example
@@ -232,6 +234,76 @@ docker stats
 # – Stop the backend container's main process and observe restart behaviour
 docker exec taskflow-backend sh -c "kill 1" 
 ```
+
+## 7. API Load Testing Using k6
+
+Used **k6**, an open-source load-testing tool, to evaluate backend API performance under multiple simultaneous virtual users.
+
+### Test scenario
+
+Each virtual user repeatedly performs the following operations:
+
+1. GET – Fetch all tasks.
+2. POST – Create a new task.
+3. DELETE – Delete the newly created task.
+
+This helps test API response times, request failures and backend behaviour under load.
+
+### Load configuration
+
+| Stage | Duration | Target VUs |
+|---|---|---|
+| 1 | 20 seconds | 10 |
+| 2 | 30 seconds | 25 |
+| 3 | 30 seconds | 50 |
+| 4 | 20 seconds | 0 |
+
+The test gradually increases the number of virtual users up to 50 and then ramps down.
+
+### Performance thresholds
+
+| Threshold | Meaning |
+|---|---|
+| `http_req_failed: rate<0.1` | Less than 10% of HTTP requests should fail. |
+| `http_req_duration: p(95)<2000` | 95% of HTTP requests should complete within 2 seconds. |
+
+### Running k6 Using Docker
+
+k6 runs inside a Docker container, so there is no need to install it directly on the host machine.
+
+**Execution command (Windows PowerShell):**
+
+Run this command from the project root directory:
+
+```powershell
+docker run --rm -v "${PWD}/load-testing:/scripts" -w /scripts grafana/k6 run loadtest.js
+```
+
+**Command explanation:**
+
+|Option	|Meaning|
+|-------|-------|
+|docker run	|Creates and runs a container.|
+|--rm	|Removes the container after execution.|
+|-v	|Mounts the local directory into the container.|
+|-w /scripts	|Sets the container's working directory.|
+|grafana/k6	|Official k6 Docker image.|
+|run loadtest.js	|Executes the k6 test script.|
+
+### Volume mapping:
+```text
+Local:     taskflow/load-testing
+                  |
+                  v
+Container: /scripts
+```
+
+### Test reports
+
+k6 displays a summary in the console after execution. It can also export detailed test metrics into a JSON file for later analysis.
+
+*Example output file:* `load-testing/summary.json`
+
 
 ## Troubleshooting
 - **MongoDB connection refused:** confirm the MongoDB service is running and the URI is correct.
