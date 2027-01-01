@@ -304,6 +304,213 @@ k6 displays a summary in the console after execution. It can also export detaile
 
 *Example output file:* `load-testing/summary.json`
 
+## 8. Kubernetes Setup
+
+### 8.1 Install Prerequisites
+
+```powershell
+# Check Docker OS type, CPU and Memory
+docker info --format '{{.OSType}}'
+docker info --format '{{.NCPU}}'
+docker info --format '{{.MemTotal}}'
+
+# Check Winget
+winget --version
+
+# Install Kind
+winget install -e --id Kubernetes.kind
+
+# Install Kubectl
+winget install -e --id Kubernetes.kubectl
+
+# Verify installations
+kind version
+kubectl version --client
+```
+
+### 8.2 Create Kind Cluster
+
+Create `k8s/kind-config.yaml`.
+
+```powershell
+kind create cluster --name taskflow --config .\k8s\kind-config.yaml --wait 5m
+```
+
+### 8.3 Verify Cluster
+
+```powershell
+# Check Kind clusters
+kind get clusters
+
+# Check Kubernetes context
+kubectl config current-context
+
+# Check nodes
+kubectl get nodes -o wide
+
+# Inspect a node
+kubectl describe node taskflow-control-plane
+
+# Check namespaces
+kubectl get namespaces
+
+# Check all Pods
+kubectl get pods -A
+
+# Check Kubernetes system Pods
+kubectl get pods -n kube-system -o wide
+
+# Check Docker containers
+docker ps
+```
+
+### 8.4 Kubernetes YAML Structure
+
+Basic structure:
+
+```yaml
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: taskflow
+```
+
+| Field | Description |
+|---|---|
+| `apiVersion` | Kubernetes API version |
+| `kind` | Resource type |
+| `metadata` | Resource information |
+| `spec` | Desired configuration (not required for every resource) |
+
+### 8.5 Create and Manage Namespace
+
+Create `k8s/namespace.yaml`.
+
+```yaml
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: taskflow
+```
+
+```powershell
+# Create or update namespace using YAML
+kubectl apply -f k8s/namespace.yaml
+
+# List all namespaces
+kubectl get namespaces
+
+# Get a specific namespace
+kubectl get namespace taskflow
+
+# Display namespace details
+kubectl describe namespace taskflow
+
+# Display namespace YAML
+kubectl get namespace taskflow -o yaml
+
+# Get namespace with additional information
+kubectl get namespaces -o wide
+
+# Delete namespace using YAML
+kubectl delete -f k8s/namespace.yaml
+
+# Delete namespace using name
+kubectl delete namespace taskflow
+
+# Recreate namespace
+kubectl apply -f k8s/namespace.yaml
+```
+
+**Important:** Deleting a namespace also deletes its namespaced resources, such as Pods, Deployments, Services and ConfigMaps.
+
+### 8.6 Important kubectl Commands
+
+| Command | Purpose |
+|---|---|
+| `kubectl get` | List resources |
+| `kubectl describe` | Detailed resource information |
+| `kubectl apply -f` | Create/update using YAML |
+| `kubectl delete -f` | Delete using YAML |
+| `kubectl delete` | Delete a resource |
+
+**Imperative:** Directly tell Kubernetes what action to perform.
+
+**Declarative:** Define the desired state in YAML and apply it.
+
+```powershell
+# Imperative
+kubectl create namespace taskflow
+
+# Declarative
+kubectl apply -f k8s/namespace.yaml
+```
+
+### 8.7 Pods
+
+A Pod is the smallest deployable unit in Kubernetes. It contains one or more containers.
+
+**Pod YAML:** `k8s/nginx-pod.yaml`
+
+```yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: nginx-pod
+  namespace: taskflow
+  labels:
+    app: taskflow
+    component: learning
+spec:
+  containers:
+    - name: nginx-container
+      image: nginx:latest
+      ports:
+        - containerPort: 80
+```
+
+```powershell
+# Create Pod
+kubectl apply -f k8s/nginx-pod.yaml
+
+# List Pods in taskflow namespace
+kubectl get pods -n taskflow
+
+# Display additional information
+kubectl get pods -n taskflow -o wide
+
+# Inspect Pod
+kubectl describe pod nginx-pod -n taskflow
+
+# Execute command inside container
+kubectl exec -it nginx-pod -n taskflow -- bash
+
+# View logs
+kubectl logs nginx-pod -n taskflow
+
+# Continuously monitor logs
+kubectl logs -f nginx-pod -n taskflow
+
+# Delete Pod
+kubectl delete pod nginx-pod -n taskflow
+```
+
+### 8.8 Labels and Selectors
+
+Labels are key-value pairs used to identify and organize Kubernetes resources.
+
+Selectors find resources using their labels.
+
+```powershell
+# Display labels
+kubectl get pods -n taskflow --show-labels
+
+# Select by label
+kubectl get pods -n taskflow -l app=taskflow
+
+# Select using multiple labels
+kubectl get pods -n taskflow -l app=taskflow,component=learning
+```
 
 ## Troubleshooting
 - **MongoDB connection refused:** confirm the MongoDB service is running and the URI is correct.
