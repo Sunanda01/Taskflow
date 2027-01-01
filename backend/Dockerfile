@@ -14,7 +14,7 @@ RUN npm install
 COPY . .
 
 # Expose application port
-EXPOSE 500
+EXPOSE 5000
 
 # Start BE
 CMD ["npm", "run", "dev"]
