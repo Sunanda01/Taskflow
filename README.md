@@ -306,7 +306,7 @@ k6 displays a summary in the console after execution. It can also export detaile
 
 ## 8. Kubernetes Setup
 
-For complete Kubernetes deployment instructions, see [Kubernetes Setup Guide](./k8s/README.md).
+For complete Kubernetes deployment instructions, see [Kubernetes Setup Guide](./K8s/README.md).
 
 ## Troubleshooting
 - **MongoDB connection refused:** confirm the MongoDB service is running and the URI is correct.
