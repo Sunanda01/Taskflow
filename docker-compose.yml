@@ -26,6 +26,7 @@ services:
       - "5173:5173"
     depends_on:
       - backend
+    restart: unless-stopped
 
   # MongoDB Service
   mongodb:
@@ -35,7 +36,8 @@ services:
       - "27017:27017"
     volumes:
       - mongodb_data:/data/db
+    restart: unless-stopped
 
-# Persistent Vol
+# Persistent Volume
 volumes:
   mongodb_data:

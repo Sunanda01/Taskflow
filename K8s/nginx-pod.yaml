@@ -9,6 +9,8 @@ metadata:
     component: learning
 
 spec:
+  # nodeSelector:
+  #   workload: backend
   containers:
     - name: nginx-container
       image: nginx:latest
